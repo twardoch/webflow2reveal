@@ -6,6 +6,11 @@ git-tag-driven [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- Excluded agent instruction files from wheels and source distributions to keep session memory out of published packages.
+- Excluded the documentation workspace’s Claude instructions from the published site.
+
 ### Added
 
 - **Python test suite** (`py/tests/test_compiler.py`): 10 unit and functional
