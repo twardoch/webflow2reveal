@@ -10,15 +10,9 @@ dynamic = ["version"]
 description = "Universal Webflow to Reveal.js converter"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
-authors = [
-    {name = "Adam Twardoch", email = "adam@twardoch.com"}
-]
-dependencies = [
-    "beautifulsoup4>=4.12.0",
-    "requests>=2.31.0",
-    "fire>=0.5.0",
-]
+license = { text = "MIT" }
+authors = [{ name = "Adam Twardoch", email = "adam@twardoch.com" }]
+dependencies = ["beautifulsoup4>=4.12.0", "requests>=2.31.0", "fire>=0.5.0"]
 
 [project.urls]
 Homepage = "https://code.twardoch.com/webflow2reveal/"
@@ -29,12 +23,7 @@ Issues = "https://github.com/twardoch/webflow2reveal/issues"
 webflow2reveal = "webflow2reveal.__main__:main"
 
 [dependency-groups]
-dev = [
-    "pytest>=8.0.0",
-    "ruff>=0.6.0",
-    "mypy>=1.11.0",
-    "types-requests>=2.31.0",
-]
+dev = ["pytest>=8.0.0", "ruff>=0.6.0", "mypy>=1.11.0", "types-requests>=2.31.0"]
 
 [tool.hatch.version]
 source = "vcs"
@@ -43,7 +32,14 @@ source = "vcs"
 local_scheme = "no-local-version"
 
 [tool.hatch.build]
-exclude = ["AGENTS.md", "AGENTS.override.md", "CLAUDE.md", "CLAUDE.local.md", "GEMINI.md", "copilot-instructions.md"]
+exclude = [
+  "AGENTS.md",
+  "AGENTS.override.md",
+  "CLAUDE.md",
+  "CLAUDE.local.md",
+  "GEMINI.md",
+  "copilot-instructions.md",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["py/src/webflow2reveal"]
@@ -76,4 +72,12 @@ warn_unused_ignores = true
 # str | AttributeValueList | None union. This DOM-munging code reads and writes
 # those attributes throughout, so we silence that stub friction while keeping
 # mypy's checks on names, signatures, and return types.
-disable_error_code = ["union-attr", "operator", "arg-type", "assignment", "type-var", "index", "attr-defined"]
+disable_error_code = [
+  "union-attr",
+  "operator",
+  "arg-type",
+  "assignment",
+  "type-var",
+  "index",
+  "attr-defined",
+]

@@ -8,5 +8,6 @@ from .compiler import convert
 def main():
     fire.Fire(convert)
 
+
 if __name__ == "__main__":
     main()

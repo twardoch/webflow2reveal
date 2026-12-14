@@ -14,9 +14,9 @@ slots so visitors can flip the live page into slides, configure both
 implementations from a single block of page code, and — when you want a static
 file instead — point the Python CLI at the same published page.
 
-If you only want the API surface, see [JavaScript]({{ '/usage/javascript/' | relative_url }})
-and [Python]({{ '/usage/python/' | relative_url }}). If you want to understand
-the conversion algorithm, see [How it works]({{ '/how-it-works/' | relative_url }}).
+If you only want the API surface, see \[JavaScript\]({{ '/usage/javascript/' | relative_url }})
+and \[Python\]({{ '/usage/python/' | relative_url }}). If you want to understand
+the conversion algorithm, see \[How it works\]({{ '/how-it-works/' | relative_url }}).
 
 ## 1. Design the page so it converts cleanly
 
@@ -85,12 +85,12 @@ Once the script is on the page, there are three entry points into slide mode:
    <a href="#" class="w2r-trigger">View as slides</a>
    ```
 
-2. **A URL parameter.** Link to the page with `?reveal=1` (or `?reveal=true`)
+1. **A URL parameter.** Link to the page with `?reveal=1` (or `?reveal=true`)
    appended and it converts automatically on load — handy for a "Present" link
    you share directly.
 
-3. **Programmatically**, by calling `convertToReveal()` yourself (see the
-   [JavaScript API]({{ '/usage/javascript/' | relative_url }})).
+1. **Programmatically**, by calling `convertToReveal()` yourself (see the
+   \[JavaScript API\]({{ '/usage/javascript/' | relative_url }})).
 
 A floating close button (`×`) appears in slide mode; clicking it strips the
 query params and reloads the original page. Add `?view=scroll` (alongside
@@ -114,7 +114,7 @@ Both the run-time JS and the build-time Python read configuration from a
 
 The JS library passes this object straight into `convertToReveal()` on both the
 `?reveal=1` auto-init path and the `.w2r-trigger` click path, so anything in
-[`ConvertOptions`]({{ '/usage/javascript/' | relative_url }}#convertoptions) is
+\[`ConvertOptions`\]({{ '/usage/javascript/' | relative_url }}#convertoptions) is
 valid here — `excludeSelectors`, `revealOptions`, `corsProxy`, and the
 `onBeforeInit` / `onAfterInit` callbacks.
 
@@ -123,11 +123,11 @@ later run `webflow2reveal` against the *published* page (next section), it scans
 the page's inline scripts for `window.webflow2revealOptions` and honours these
 keys at build time:
 
-| Key                | Read by JS (runtime) | Read by Python (build time) |
-| ------------------ | -------------------- | --------------------------- |
-| `excludeSelectors` | ✅ removes elements before converting | ✅ removes elements before converting |
-| `disableLayout`    | only via `revealOptions.disableLayout` | ✅ top-level key respected in the generated deck |
-| `revealOptions`, `corsProxy`, callbacks | ✅ | ignored (build output uses fixed Reveal options) |
+| Key                                     | Read by JS (runtime)                   | Read by Python (build time)                      |
+| --------------------------------------- | -------------------------------------- | ------------------------------------------------ |
+| `excludeSelectors`                      | ✅ removes elements before converting  | ✅ removes elements before converting            |
+| `disableLayout`                         | only via `revealOptions.disableLayout` | ✅ top-level key respected in the generated deck |
+| `revealOptions`, `corsProxy`, callbacks | ✅                                     | ignored (build output uses fixed Reveal options) |
 
 So `excludeSelectors` is the one setting that behaves identically whether the
 deck is produced live in the browser or compiled to a file — define your
@@ -165,7 +165,7 @@ uvx webflow2reveal https://your-site.webflow.io/deck \
 ```
 
 CLI `--exclude` selectors and page `excludeSelectors` are merged and
-de-duplicated. See [Python]({{ '/usage/python/' | relative_url }}) for the full
+de-duplicated. See \[Python\]({{ '/usage/python/' | relative_url }}) for the full
 CLI and library reference.
 
 ## Choosing a path
@@ -176,5 +176,5 @@ CLI and library reference.
   file. The same page, the same `excludeSelectors`, a static result.
 
 Both run the identical normalization described in
-[How it works]({{ '/how-it-works/' | relative_url }}); they differ only in
+\[How it works\]({{ '/how-it-works/' | relative_url }}); they differ only in
 *when* the conversion happens.

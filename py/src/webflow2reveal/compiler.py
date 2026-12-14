@@ -16,12 +16,12 @@ def parse_css_background_colors(css_content: str) -> dict[str, str]:
     Parses CSS rules from text and maps class selectors to background-colors.
     """
     # Remove comments
-    css_content = re.sub(r'/\*.*?\*/', '', css_content, flags=re.DOTALL)
+    css_content = re.sub(r"/\*.*?\*/", "", css_content, flags=re.DOTALL)
 
     # Match standard selector { rules } blocks
-    block_pattern = re.compile(r'([^{]+)\{([^}]+)\}', re.DOTALL)
-    bg_color_pattern = re.compile(r'background-color:\s*([^;!]+)', re.IGNORECASE)
-    bg_pattern = re.compile(r'\bbackground:\s*([^;!]+)', re.IGNORECASE)
+    block_pattern = re.compile(r"([^{]+)\{([^}]+)\}", re.DOTALL)
+    bg_color_pattern = re.compile(r"background-color:\s*([^;!]+)", re.IGNORECASE)
+    bg_pattern = re.compile(r"\bbackground:\s*([^;!]+)", re.IGNORECASE)
 
     class_colors: dict[str, str] = {}
     class_specificity: dict[str, int] = {}
@@ -36,17 +36,21 @@ def parse_css_background_colors(css_content: str) -> dict[str, str]:
         elif bg_match:
             val = bg_match.group(1).strip()
             # Simple check if the background property acts like a solid color
-            if val.startswith('#') or val in ('red', 'blue', 'green', 'white', 'black', 'transparent') or val.startswith('rgb'):
+            if (
+                val.startswith("#")
+                or val in ("red", "blue", "green", "white", "black", "transparent")
+                or val.startswith("rgb")
+            ):
                 color = val
 
         if color:
-            for part in selector.split(','):
+            for part in selector.split(","):
                 part = part.strip()
                 # Basic specificity: count classes and IDs
-                specificity = part.count('.') + part.count('#') * 10
+                specificity = part.count(".") + part.count("#") * 10
 
                 # Find class names like .kapr-brief
-                classes_in_part = re.findall(r'\.([a-zA-Z0-9_-]+)', part)
+                classes_in_part = re.findall(r"\.([a-zA-Z0-9_-]+)", part)
                 if classes_in_part:
                     # Apply color only to the last/most specific class in the compound selector
                     cls = classes_in_part[-1]
@@ -56,6 +60,7 @@ def parse_css_background_colors(css_content: str) -> dict[str, str]:
 
     return class_colors
 
+
 def is_slide_section(section: Tag) -> bool:
     """
     Determines if a section tag is likely to be a slide, filtering out navbar and footer.
@@ -64,22 +69,21 @@ def is_slide_section(section: Tag) -> bool:
     (menu, nav, footer, header, banner) with those words in the class list, so any
     section carrying one of them is treated as page furniture, not a slide.
     """
-    classes = section.get('class', [])
-    classes_str = ' '.join(classes).lower()
+    classes = section.get("class", [])
+    classes_str = " ".join(classes).lower()
 
     # Filter out known header/footer/menu sections
-    if any(k in classes_str for k in ('menu', 'nav', 'footer', 'header', 'banner')):
+    if any(k in classes_str for k in ("menu", "nav", "footer", "header", "banner")):
         return False
-    if section.get('id') in ('top', 'summary'):
+    if section.get("id") in ("top", "summary"):
         return False
-    if section.find('vexy-menu') or section.find('vexy-footer'):
+    if section.find("vexy-menu") or section.find("vexy-footer"):
         return False
 
     return True
 
-def get_section_bg_color(
-    classes: list[str], class_colors: dict[str, str]
-) -> str | None:
+
+def get_section_bg_color(classes: list[str], class_colors: dict[str, str]) -> str | None:
     """
     Resolves the background color for a list of classes, picking the most specific color.
 
@@ -92,11 +96,13 @@ def get_section_bg_color(
             return color
     return None
 
+
 def add_class(tag: Tag, class_name: str) -> None:
     classes = tag.get("class", [])
     if class_name not in classes:
         classes.append(class_name)
         tag["class"] = classes
+
 
 def wrap_contents_in_div(soup: BeautifulSoup, parent_tag: Tag, wrapper_class: str) -> None:
     wrapper = soup.new_tag("div", attrs={"class": wrapper_class})
@@ -105,9 +111,12 @@ def wrap_contents_in_div(soup: BeautifulSoup, parent_tag: Tag, wrapper_class: st
     to_keep = []
 
     for child in children:
-        if child.name in ('script', 'style'):
+        if child.name in ("script", "style"):
             to_keep.append(child)
-        elif child.name == 'div' and any(k in ' '.join(child.get('class', [])).lower() for k in ('mask', 'video-wrap', 'hover-video')):
+        elif child.name == "div" and any(
+            k in " ".join(child.get("class", [])).lower()
+            for k in ("mask", "video-wrap", "hover-video")
+        ):
             to_keep.append(child)
         else:
             to_wrap.append(child)
@@ -118,6 +127,7 @@ def wrap_contents_in_div(soup: BeautifulSoup, parent_tag: Tag, wrapper_class: st
     parent_tag.append(wrapper)
     for child in to_keep:
         parent_tag.append(child.extract())
+
 
 def normalize_reveal_dom(soup: BeautifulSoup, class_colors: dict[str, str]) -> None:
     sections = [sec for sec in soup.find_all("section") if is_slide_section(sec)]
@@ -137,8 +147,8 @@ def normalize_reveal_dom(soup: BeautifulSoup, class_colors: dict[str, str]) -> N
         # Check if the section contains a card overlay (badge)
         badge_el = None
         for div in sec.find_all("div"):
-            div_classes = ' '.join(div.get('class', [])).lower()
-            if 'card' in div_classes or 'badge' in div_classes:
+            div_classes = " ".join(div.get("class", [])).lower()
+            if "card" in div_classes or "badge" in div_classes:
                 badge_el = div
                 break
 
@@ -154,9 +164,11 @@ def normalize_reveal_dom(soup: BeautifulSoup, class_colors: dict[str, str]) -> N
         # Look for layout children
         direct_children = []
         for child in sec.find_all(recursive=False):
-            if child.name in ('div', 'section'):
-                classes_str = ' '.join(child.get('class', [])).lower()
-                if not any(k in classes_str for k in ('menu', 'nav', 'footer', 'mask', 'header', 'banner')):
+            if child.name in ("div", "section"):
+                classes_str = " ".join(child.get("class", [])).lower()
+                if not any(
+                    k in classes_str for k in ("menu", "nav", "footer", "mask", "header", "banner")
+                ):
                     direct_children.append(child)
 
         # Check if single direct child is a grid/container wrapper
@@ -164,13 +176,13 @@ def normalize_reveal_dom(soup: BeautifulSoup, class_colors: dict[str, str]) -> N
         layout_elements = direct_children
         if len(direct_children) == 1:
             wrapper = direct_children[0]
-            wrapper_classes = ' '.join(wrapper.get('class', [])).lower()
-            if any(k in wrapper_classes for k in ('grid', 'container', 'row', 'wrap', 'bleed')):
+            wrapper_classes = " ".join(wrapper.get("class", [])).lower()
+            if any(k in wrapper_classes for k in ("grid", "container", "row", "wrap", "bleed")):
                 wrapper_children = []
                 for sub in wrapper.find_all(recursive=False):
-                    if sub.name in ('div', 'section'):
-                        sub_classes = ' '.join(sub.get('class', [])).lower()
-                        if not any(k in sub_classes for k in ('mask', 'video-wrap', 'hover-video')):
+                    if sub.name in ("div", "section"):
+                        sub_classes = " ".join(sub.get("class", [])).lower()
+                        if not any(k in sub_classes for k in ("mask", "video-wrap", "hover-video")):
                             wrapper_children.append(sub)
                 if len(wrapper_children) > 0:
                     grid_wrapper = wrapper
@@ -187,7 +199,9 @@ def normalize_reveal_dom(soup: BeautifulSoup, class_colors: dict[str, str]) -> N
                 # Propagate background color if any
                 col_bg = get_section_bg_color(col.get("class", []), class_colors)
                 if col_bg:
-                    col['style'] = col.get('style', '') + f"; background-color: {col_bg} !important;"
+                    col["style"] = (
+                        col.get("style", "") + f"; background-color: {col_bg} !important;"
+                    )
 
                 # Identify if it contains an image
                 img_el = col.find("img")
@@ -197,8 +211,11 @@ def normalize_reveal_dom(soup: BeautifulSoup, class_colors: dict[str, str]) -> N
                 else:
                     # Text column. Wrap content
                     text_wrapper = None
-                    children = [c for c in col.find_all(recursive=False) if c.name == 'div']
-                    if len(children) == 1 and any('text' in cls.lower() or 'head' in cls.lower() for cls in children[0].get('class', [])):
+                    children = [c for c in col.find_all(recursive=False) if c.name == "div"]
+                    if len(children) == 1 and any(
+                        "text" in cls.lower() or "head" in cls.lower()
+                        for cls in children[0].get("class", [])
+                    ):
                         text_wrapper = children[0]
 
                     if text_wrapper:
@@ -210,12 +227,14 @@ def normalize_reveal_dom(soup: BeautifulSoup, class_colors: dict[str, str]) -> N
             for col in layout_elements:
                 col_bg = get_section_bg_color(col.get("class", []), class_colors)
                 if col_bg:
-                    col['style'] = col.get('style', '') + f"; background-color: {col_bg} !important;"
+                    col["style"] = (
+                        col.get("style", "") + f"; background-color: {col_bg} !important;"
+                    )
             continue
 
         # Single cell / text layouts
         img_el = sec.find("img")
-        has_text = len(sec.find_all(['h1', 'h2', 'h3', 'p'])) > 0
+        has_text = len(sec.find_all(["h1", "h2", "h3", "p"])) > 0
         if img_el and not has_text:
             parent = img_el.parent
             if parent:
@@ -224,8 +243,8 @@ def normalize_reveal_dom(soup: BeautifulSoup, class_colors: dict[str, str]) -> N
         else:
             text_wrapper = None
             for div in sec.find_all("div"):
-                div_classes = ' '.join(div.get('class', [])).lower()
-                if any(k in div_classes for k in ('hero-wrap', 'container', 'front')):
+                div_classes = " ".join(div.get("class", [])).lower()
+                if any(k in div_classes for k in ("hero-wrap", "container", "front")):
                     text_wrapper = div
                     break
             if text_wrapper:
@@ -233,12 +252,13 @@ def normalize_reveal_dom(soup: BeautifulSoup, class_colors: dict[str, str]) -> N
             else:
                 wrap_contents_in_div(soup, sec, "slide-text-container")
 
+
 def find_balanced_braces(text: str, start_idx: int) -> str | None:
     """
     Finds a balanced substring starting with '{' and ending with '}'.
     Handles strings with escaped characters and nested braces.
     """
-    idx = text.find('{', start_idx)
+    idx = text.find("{", start_idx)
     if idx == -1:
         return None
 
@@ -254,7 +274,7 @@ def find_balanced_braces(text: str, start_idx: int) -> str | None:
             escaped = False
             continue
 
-        if char == '\\':
+        if char == "\\":
             escaped = True
             continue
 
@@ -268,21 +288,22 @@ def find_balanced_braces(text: str, start_idx: int) -> str | None:
             continue
 
         if not in_string:
-            if char == '{':
+            if char == "{":
                 brace_count += 1
-            elif char == '}':
+            elif char == "}":
                 brace_count -= 1
                 if brace_count == 0:
-                    return text[idx:i+1]
+                    return text[idx : i + 1]
 
     return None
+
 
 def parse_options_from_js(js_content: str) -> dict[str, object]:
     """
     Parses options from a JS content string where window.webflow2revealOptions is defined.
     """
     options: dict[str, object] = {}
-    pattern = re.compile(r'webflow2revealOptions\s*=\s*')
+    pattern = re.compile(r"webflow2revealOptions\s*=\s*")
     for match in pattern.finditer(js_content):
         start_idx = match.end()
         obj_text = find_balanced_braces(js_content, start_idx)
@@ -290,29 +311,37 @@ def parse_options_from_js(js_content: str) -> dict[str, object]:
             continue
 
         # Parse excludeSelectors
-        exclude_selectors_match = re.search(r'excludeSelectors\s*:\s*(\[[^\]]*\]|"[^"\\]*(?:\\.[^"\\]*)*"|\'[^\'\\]*(?:\\.[^\'\\]*)*\')', obj_text)
+        exclude_selectors_match = re.search(
+            r'excludeSelectors\s*:\s*(\[[^\]]*\]|"[^"\\]*(?:\\.[^"\\]*)*"|\'[^\'\\]*(?:\\.[^\'\\]*)*\')',
+            obj_text,
+        )
         if exclude_selectors_match:
             val_str = exclude_selectors_match.group(1).strip()
-            if val_str.startswith('['):
-                strings = re.findall(r'"([^"\\]*(?:\\.[^"\\]*)*)"|\'([^\'\\]*(?:\\.[^\'\\]*)*)\'', val_str)
+            if val_str.startswith("["):
+                strings = re.findall(
+                    r'"([^"\\]*(?:\\.[^"\\]*)*)"|\'([^\'\\]*(?:\\.[^\'\\]*)*)\'', val_str
+                )
                 selectors = []
                 for d_match, s_match in strings:
                     if d_match:
                         selectors.append(d_match)
                     elif s_match:
                         selectors.append(s_match)
-                options['excludeSelectors'] = selectors
+                options["excludeSelectors"] = selectors
             else:
                 val_match = re.match(r'^["\'](.*)["\']$', val_str)
                 if val_match:
-                    options['excludeSelectors'] = [val_match.group(1)]
+                    options["excludeSelectors"] = [val_match.group(1)]
 
         # Parse disableLayout
-        disable_layout_match = re.search(r'disableLayout\s*:\s*(true|false)', obj_text, re.IGNORECASE)
+        disable_layout_match = re.search(
+            r"disableLayout\s*:\s*(true|false)", obj_text, re.IGNORECASE
+        )
         if disable_layout_match:
-            options['disableLayout'] = disable_layout_match.group(1).lower() == 'true'
+            options["disableLayout"] = disable_layout_match.group(1).lower() == "true"
 
     return options
+
 
 def extract_webflow2reveal_options(
     html_content: str, source_url: str | None = None
@@ -331,7 +360,9 @@ def extract_webflow2reveal_options(
         if src:
             # Check if this looks like a configuration script
             # Do NOT pull down the main library package
-            if ("reveal_config" in src or "vexy_lines_kapr_reveal_config" in src) and "webflow2revealjs" not in src:
+            if (
+                "reveal_config" in src or "vexy_lines_kapr_reveal_config" in src
+            ) and "webflow2revealjs" not in src:
                 # Resolve relative URL
                 if not src.startswith("http") and source_url and source_url.startswith("http"):
                     src = urljoin(source_url, src)
@@ -359,6 +390,7 @@ def extract_webflow2reveal_options(
             print(f"Warning: Could not fetch config script from {url}: {e}")
 
     return options
+
 
 def convert(
     source: str,
@@ -396,7 +428,9 @@ def convert(
     soup = BeautifulSoup(html_content, "html.parser")
 
     # Extract options configured on the page
-    page_options = extract_webflow2reveal_options(html_content, source_url=source if source.startswith("http") else None)
+    page_options = extract_webflow2reveal_options(
+        html_content, source_url=source if source.startswith("http") else None
+    )
     if page_options:
         print(f"Extracted page configuration options: {page_options}")
 
@@ -405,8 +439,8 @@ def convert(
     if exclude:
         all_excludes.extend([s.strip() for s in exclude.split(",") if s.strip()])
 
-    if page_options and 'excludeSelectors' in page_options:
-        all_excludes.extend(page_options['excludeSelectors'])
+    if page_options and "excludeSelectors" in page_options:
+        all_excludes.extend(page_options["excludeSelectors"])
 
     # Remove excluded elements from the HTML soup
     if all_excludes:
@@ -516,7 +550,7 @@ def convert(
         bg_color = sec.get("data-background-color")
         if bg_color:
             bg_color = bg_color.strip().lower()
-            if bg_color in ('transparent', '#0000', 'rgba(0,0,0,0)', 'rgba(0, 0, 0, 0)'):
+            if bg_color in ("transparent", "#0000", "rgba(0,0,0,0)", "rgba(0, 0, 0, 0)"):
                 bg_color = body_bg if body_bg else "#000000"
 
         if bg_color:
@@ -570,7 +604,11 @@ def convert(
             reveal_css_found = True
             break
     if not reveal_css_found:
-        reveal_css = soup.new_tag("link", rel="stylesheet", href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css")
+        reveal_css = soup.new_tag(
+            "link",
+            rel="stylesheet",
+            href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css",
+        )
         soup.head.append(reveal_css)
 
     # Append custom styling overrides
@@ -750,13 +788,15 @@ def convert(
     soup.head.append(custom_style)
 
     # Injected scripts
-    reveal_js = soup.new_tag("script", src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.js")
+    reveal_js = soup.new_tag(
+        "script", src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.js"
+    )
     reveal_init = soup.new_tag("script")
 
     # Determine disableLayout value (defaulting to True if not specified or true, else respect page config)
     disable_layout_val = "true"
-    if page_options and 'disableLayout' in page_options:
-        disable_layout_val = "true" if page_options['disableLayout'] else "false"
+    if page_options and "disableLayout" in page_options:
+        disable_layout_val = "true" if page_options["disableLayout"] else "false"
 
     reveal_init.string = f"""
     document.addEventListener("DOMContentLoaded", function() {{

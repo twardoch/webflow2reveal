@@ -41,10 +41,10 @@ stays correct.
 
 ## Pick your implementation
 
-- [Python]({{ '/usage/python/' | relative_url }}) — build-time. Fetches a URL
+- \[Python\]({{ '/usage/python/' | relative_url }}) — build-time. Fetches a URL
   or reads a local HTML file, writes a self-contained `index.html`, optionally
   serves it. Install-free via `uvx webflow2reveal`.
-- [JavaScript]({{ '/usage/javascript/' | relative_url }}) — run-time, in the
+- \[JavaScript\]({{ '/usage/javascript/' | relative_url }}) — run-time, in the
   browser. Drop one `<script>` into a Webflow page and a `?reveal=1` URL or a
   `.w2r-trigger` button transforms the live page into slides in place.
 
@@ -52,7 +52,7 @@ Both share the same normalization algorithm. The difference is *when* it runs:
 once at build time (Python) versus on demand in the visitor's browser (JS).
 
 Working straight from the Webflow Designer? The
-[In Webflow]({{ '/usage/webflow/' | relative_url }}) guide walks through
+\[In Webflow\]({{ '/usage/webflow/' | relative_url }}) guide walks through
 embedding the library in Webflow's custom-code slots, wiring a "View as slides"
 button, configuring both tools from one code block, and compiling a static deck.
 
@@ -64,7 +64,7 @@ classic full-screen slideshow or as a vertically scrolling page.
 
 ## Try it
 
-The [interactive demo]({{ '/demo/' | relative_url }}) is an ordinary landing
+The \[interactive demo\]({{ '/demo/' | relative_url }}) is an ordinary landing
 page. Click **View as Slides** (or append `?reveal=1`) and the JavaScript
 library converts it to a Reveal deck in place, with a close button to return.
 

@@ -12,9 +12,9 @@ a 1440×900 stage.
 
 It ships as **two implementations that share one approach**:
 
-| | Package | Runs | Input → Output |
-|---|---|---|---|
-| **Python** | [`webflow2reveal`](https://pypi.org/project/webflow2reveal/) (PyPI) | Build time | URL / local HTML → static `index.html` |
+|                | Package                                                                    | Runs                 | Input → Output                                     |
+| -------------- | -------------------------------------------------------------------------- | -------------------- | -------------------------------------------------- |
+| **Python**     | [`webflow2reveal`](https://pypi.org/project/webflow2reveal/) (PyPI)        | Build time           | URL / local HTML → static `index.html`             |
 | **JavaScript** | [`webflow2revealjs`](https://www.npmjs.com/package/webflow2revealjs) (npm) | Run time, in browser | Live page / fetched URL / raw HTML → in-place deck |
 
 📖 **Full documentation: <https://code.twardoch.com/webflow2reveal/>** ·
@@ -66,15 +66,15 @@ Webflow page  →  parse CSS bg-colours  →  pick slide <section>s  →
 
 1. **Resolve colours** — scan inline and linked stylesheets into a
    `class → background-colour` map.
-2. **Select slides** — every `<section>` becomes a slide unless its classes/id
+1. **Select slides** — every `<section>` becomes a slide unless its classes/id
    mark it as nav, footer, menu, header, or banner.
-3. **Normalize the DOM** — rewrite each slide into a small layout vocabulary
+1. **Normalize the DOM** — rewrite each slide into a small layout vocabulary
    (`slide-split-layout`, `slide-column`, `slide-text-container`,
    `slide-image-cover`, `slide-badge`).
-4. **Classify backgrounds** — set `data-background-color` and tag each slide
+1. **Classify backgrounds** — set `data-background-color` and tag each slide
    `slide-light-bg`/`slide-dark-bg` by perceptual luminance for correct text
    contrast.
-5. **Inject Reveal.js 5.1** plus a bundled stylesheet that sizes everything to
+1. **Inject Reveal.js 5.1** plus a bundled stylesheet that sizes everything to
    the stage and hides Webflow chrome.
 
 Add `?view=scroll` to any generated deck to switch into Reveal's native scroll
@@ -118,5 +118,3 @@ pushing a `v*` tag builds and publishes to PyPI.
 ## License
 
 MIT © Adam Twardoch.
-
-

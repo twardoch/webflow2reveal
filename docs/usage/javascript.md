@@ -37,9 +37,9 @@ Once the script is on the page, there are three ways to enter slide mode:
 1. **A button** — give any element the class `w2r-trigger` (or the attribute
    `data-w2r-trigger`, or id `w2r-trigger`). Clicking it converts in place and
    pushes `?reveal=1` to the URL.
-2. **A URL parameter** — load the page with `?reveal=1` (or `?reveal=true`) and
+1. **A URL parameter** — load the page with `?reveal=1` (or `?reveal=true`) and
    it auto-converts on load.
-3. **Programmatically** — call `convertToReveal(options)` yourself.
+1. **Programmatically** — call `convertToReveal(options)` yourself.
 
 A floating close button (`×`) is added in place-conversion mode; it strips the
 `reveal`/`view` params and reloads the original page.
@@ -71,22 +71,22 @@ await convertToReveal({
 
 ### `ConvertOptions`
 
-| Option          | Type                          | Notes                                                                                  |
-| --------------- | ----------------------------- | -------------------------------------------------------------------------------------- |
-| `sourceUrl`     | `string`                      | Page to fetch and convert. Omit (with no `htmlContent`) to convert the current page.   |
-| `htmlContent`   | `string`                      | Raw HTML to convert. Skips fetching `sourceUrl`.                                        |
-| `corsProxy`     | `string`                      | Prefix used to fetch cross-origin pages/stylesheets, e.g. `https://api.allorigins.win/raw?url=`. |
-| `targetElement` | `HTMLElement`                 | Mount point. Defaults to `document.body` (in-place mode).                              |
-| `excludeSelectors` | `string[] \| string`       | Selector(s) whose matching elements are removed before converting. A string may be comma-separated. |
-| `revealOptions` | `Record<string, any>`         | Merged over the defaults and passed to `Reveal.initialize`.                            |
-| `onBeforeInit`  | `() => void`                  | Called just before `Reveal.initialize`.                                                |
-| `onAfterInit`   | `() => void`                  | Called after Reveal finishes initializing.                                            |
+| Option             | Type                  | Notes                                                                                               |
+| ------------------ | --------------------- | --------------------------------------------------------------------------------------------------- |
+| `sourceUrl`        | `string`              | Page to fetch and convert. Omit (with no `htmlContent`) to convert the current page.                |
+| `htmlContent`      | `string`              | Raw HTML to convert. Skips fetching `sourceUrl`.                                                    |
+| `corsProxy`        | `string`              | Prefix used to fetch cross-origin pages/stylesheets, e.g. `https://api.allorigins.win/raw?url=`.    |
+| `targetElement`    | `HTMLElement`         | Mount point. Defaults to `document.body` (in-place mode).                                           |
+| `excludeSelectors` | `string[] \| string`  | Selector(s) whose matching elements are removed before converting. A string may be comma-separated. |
+| `revealOptions`    | `Record<string, any>` | Merged over the defaults and passed to `Reveal.initialize`.                                         |
+| `onBeforeInit`     | `() => void`          | Called just before `Reveal.initialize`.                                                             |
+| `onAfterInit`      | `() => void`          | Called after Reveal finishes initializing.                                                          |
 
 To preconfigure the auto-init (`?reveal=1`) path and the `.w2r-trigger` click
 path, set `window.webflow2revealOptions` before the script runs — that object is
 passed verbatim to `convertToReveal`. This is the recommended way to configure
 the library on a Webflow page; see
-[In Webflow]({{ '/usage/webflow/' | relative_url }}) for the full workflow,
+\[In Webflow\]({{ '/usage/webflow/' | relative_url }}) for the full workflow,
 including how the Python build-time tool reads the same block.
 
 ### Default Reveal options
@@ -118,5 +118,5 @@ native scroll view instead of the windowed slideshow.
 
 ## How conversion works
 
-See [How it works]({{ '/how-it-works/' | relative_url }}) for the shared
+See \[How it works\]({{ '/how-it-works/' | relative_url }}) for the shared
 DOM-normalization and colour-resolution algorithm.

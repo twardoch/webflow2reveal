@@ -1,320 +1,390 @@
 // this_file: js/src/index.ts
 
 export interface ConvertOptions {
-  /** The URL of the Webflow page to convert. If provided, the page content will be fetched. */
-  sourceUrl?: string;
-  /** The raw HTML content of the Webflow page. If provided, fetching sourceUrl is skipped. */
-  htmlContent?: string;
-  /** CORS proxy prefix to fetch cross-origin resources. E.g. "https://api.allorigins.win/raw?url=" */
-  corsProxy?: string;
-  /** The element to mount the reveal presentation inside. Defaults to document.body. */
-  targetElement?: HTMLElement;
-  /** Callback triggered before Reveal.initialize runs. */
-  onBeforeInit?: () => void;
-  /** Callback triggered after Reveal is initialized. */
-  onAfterInit?: () => void;
-  /** Options passed directly to Reveal.initialize */
-  revealOptions?: Record<string, any>;
-  /** Selector(s) of elements to remove/hide from the page when entering reveal mode. */
-  excludeSelectors?: string[] | string;
+	/** The URL of the Webflow page to convert. If provided, the page content will be fetched. */
+	sourceUrl?: string;
+	/** The raw HTML content of the Webflow page. If provided, fetching sourceUrl is skipped. */
+	htmlContent?: string;
+	/** CORS proxy prefix to fetch cross-origin resources. E.g. "https://api.allorigins.win/raw?url=" */
+	corsProxy?: string;
+	/** The element to mount the reveal presentation inside. Defaults to document.body. */
+	targetElement?: HTMLElement;
+	/** Callback triggered before Reveal.initialize runs. */
+	onBeforeInit?: () => void;
+	/** Callback triggered after Reveal is initialized. */
+	onAfterInit?: () => void;
+	/** Options passed directly to Reveal.initialize */
+	revealOptions?: Record<string, any>;
+	/** Selector(s) of elements to remove/hide from the page when entering reveal mode. */
+	excludeSelectors?: string[] | string;
 }
 
-export function parseCssBackgroundColors(cssContent: string): Record<string, string> {
-  const classColors: Record<string, string> = {};
-  
-  // Clean comments first
-  cssContent = cssContent.replace(/\/\*[\s\S]*?\*\//g, '');
-  
-  // Track open/close braces to parse blocks safely
-  let depth = 0;
-  let selectorBuffer = '';
-  let rulesBuffer = '';
-  const classSpecificity: Record<string, number> = {};
-  
-  function processBlock(selector: string, rules: string) {
-    selector = selector.trim();
-    rules = rules.trim();
-    
-    // If the rules block itself contains nested rules (like media queries), parse them recursively
-    if (rules.includes('{')) {
-      Object.assign(classColors, parseCssBackgroundColors(rules));
-      return;
-    }
-    
-    const bgColorPattern = /background-color:\s*([^;!\s]+)/i;
-    const bgPattern = /\bbackground:\s*([^;!]+)/i;
-    
-    let color: string | null = null;
-    const bgColorMatch = bgColorPattern.exec(rules);
-    const bgMatch = bgPattern.exec(rules);
-    
-    if (bgColorMatch) {
-      color = bgColorMatch[1].trim();
-    } else if (bgMatch) {
-      const val = bgMatch[1].trim();
-      if (val.startsWith('#') || ['red', 'blue', 'green', 'white', 'black', 'transparent'].includes(val) || val.startsWith('rgb')) {
-        color = val;
-      }
-    }
-    
-    if (color) {
-      const parts = selector.split(',');
-      for (let part of parts) {
-        part = part.trim();
-        // Basic specificity: count classes and IDs
-        const specificity = (part.match(/\./g) || []).length + (part.match(/#/g) || []).length * 10;
-        
-        const classRegex = /\.([a-zA-Z0-9_-]+)/g;
-        let classMatch: RegExpExecArray | null;
-        const classesInPart: string[] = [];
-        while ((classMatch = classRegex.exec(part)) !== null) {
-          classesInPart.push(classMatch[1]);
-        }
-        
-        if (classesInPart.length > 0) {
-          // Apply color only to the last/most specific class in the compound selector
-          const cls = classesInPart[classesInPart.length - 1];
-          if (specificity >= (classSpecificity[cls] || 0)) {
-            classColors[cls] = color;
-            classSpecificity[cls] = specificity;
-          }
-        }
-      }
-    }
-  }
-  
-  for (let i = 0; i < cssContent.length; i++) {
-    const char = cssContent[i];
-    if (char === '{') {
-      depth++;
-      if (depth > 1) {
-        rulesBuffer += char;
-      }
-    } else if (char === '}') {
-      depth--;
-      if (depth === 0) {
-        processBlock(selectorBuffer, rulesBuffer);
-        selectorBuffer = '';
-        rulesBuffer = '';
-      } else {
-        rulesBuffer += char;
-      }
-    } else {
-      if (depth === 0) {
-        selectorBuffer += char;
-      } else {
-        rulesBuffer += char;
-      }
-    }
-  }
-  
-  return classColors;
+export function parseCssBackgroundColors(
+	cssContent: string,
+): Record<string, string> {
+	const classColors: Record<string, string> = {};
+
+	// Clean comments first
+	cssContent = cssContent.replace(/\/\*[\s\S]*?\*\//g, "");
+
+	// Track open/close braces to parse blocks safely
+	let depth = 0;
+	let selectorBuffer = "";
+	let rulesBuffer = "";
+	const classSpecificity: Record<string, number> = {};
+
+	function processBlock(selector: string, rules: string) {
+		selector = selector.trim();
+		rules = rules.trim();
+
+		// If the rules block itself contains nested rules (like media queries), parse them recursively
+		if (rules.includes("{")) {
+			Object.assign(classColors, parseCssBackgroundColors(rules));
+			return;
+		}
+
+		const bgColorPattern = /background-color:\s*([^;!\s]+)/i;
+		const bgPattern = /\bbackground:\s*([^;!]+)/i;
+
+		let color: string | null = null;
+		const bgColorMatch = bgColorPattern.exec(rules);
+		const bgMatch = bgPattern.exec(rules);
+
+		if (bgColorMatch) {
+			color = bgColorMatch[1].trim();
+		} else if (bgMatch) {
+			const val = bgMatch[1].trim();
+			if (
+				val.startsWith("#") ||
+				["red", "blue", "green", "white", "black", "transparent"].includes(
+					val,
+				) ||
+				val.startsWith("rgb")
+			) {
+				color = val;
+			}
+		}
+
+		if (color) {
+			const parts = selector.split(",");
+			for (let part of parts) {
+				part = part.trim();
+				// Basic specificity: count classes and IDs
+				const specificity =
+					(part.match(/\./g) || []).length +
+					(part.match(/#/g) || []).length * 10;
+
+				const classRegex = /\.([a-zA-Z0-9_-]+)/g;
+				let classMatch: RegExpExecArray | null;
+				const classesInPart: string[] = [];
+				while ((classMatch = classRegex.exec(part)) !== null) {
+					classesInPart.push(classMatch[1]);
+				}
+
+				if (classesInPart.length > 0) {
+					// Apply color only to the last/most specific class in the compound selector
+					const cls = classesInPart[classesInPart.length - 1];
+					if (specificity >= (classSpecificity[cls] || 0)) {
+						classColors[cls] = color;
+						classSpecificity[cls] = specificity;
+					}
+				}
+			}
+		}
+	}
+
+	for (let i = 0; i < cssContent.length; i++) {
+		const char = cssContent[i];
+		if (char === "{") {
+			depth++;
+			if (depth > 1) {
+				rulesBuffer += char;
+			}
+		} else if (char === "}") {
+			depth--;
+			if (depth === 0) {
+				processBlock(selectorBuffer, rulesBuffer);
+				selectorBuffer = "";
+				rulesBuffer = "";
+			} else {
+				rulesBuffer += char;
+			}
+		} else {
+			if (depth === 0) {
+				selectorBuffer += char;
+			} else {
+				rulesBuffer += char;
+			}
+		}
+	}
+
+	return classColors;
 }
 
 export function isSlideSection(section: HTMLElement): boolean {
-  const classes = Array.from(section.classList);
-  const classesStr = classes.join(' ').toLowerCase();
-  
-  // Filter out known header/footer/menu sections
-  if (['menu', 'nav', 'footer', 'header', 'banner'].some(k => classesStr.includes(k))) {
-    return false;
-  }
-  if (section.id === 'top' || section.id === 'summary') {
-    return false;
-  }
-  if (section.querySelector('vexy-menu') || section.querySelector('vexy-footer')) {
-    return false;
-  }
-  return true;
+	const classes = Array.from(section.classList);
+	const classesStr = classes.join(" ").toLowerCase();
+
+	// Filter out known header/footer/menu sections
+	if (
+		["menu", "nav", "footer", "header", "banner"].some((k) =>
+			classesStr.includes(k),
+		)
+	) {
+		return false;
+	}
+	if (section.id === "top" || section.id === "summary") {
+		return false;
+	}
+	if (
+		section.querySelector("vexy-menu") ||
+		section.querySelector("vexy-footer")
+	) {
+		return false;
+	}
+	return true;
 }
 
-export function getSectionBgColor(classes: string[], classColors: Record<string, string>): string | null {
-  for (let i = classes.length - 1; i >= 0; i--) {
-    const cls = classes[i];
-    const color = classColors[cls];
-    if (color) {
-      return color;
-    }
-  }
-  return null;
+export function getSectionBgColor(
+	classes: string[],
+	classColors: Record<string, string>,
+): string | null {
+	for (let i = classes.length - 1; i >= 0; i--) {
+		const cls = classes[i];
+		const color = classColors[cls];
+		if (color) {
+			return color;
+		}
+	}
+	return null;
 }
 
-export function wrapContentsInDiv(parent: HTMLElement, wrapperClass: string): void {
-  const doc = parent.ownerDocument;
-  const wrapper = doc.createElement('div');
-  wrapper.className = wrapperClass;
-  
-  const children = Array.from(parent.childNodes);
-  const toWrap: ChildNode[] = [];
-  const toKeep: ChildNode[] = [];
-  
-  for (const child of children) {
-    if (child.nodeName.toLowerCase() === 'script' || child.nodeName.toLowerCase() === 'style') {
-      toKeep.push(child);
-    } else if (child.nodeType === Node.ELEMENT_NODE && 
-               Array.from((child as HTMLElement).classList).some(cls => ['mask', 'video-wrap', 'hover-video'].some(k => cls.toLowerCase().includes(k)))) {
-      toKeep.push(child);
-    } else {
-      toWrap.push(child);
-    }
-  }
-  
-  for (const child of toWrap) {
-    wrapper.appendChild(child);
-  }
-  
-  parent.appendChild(wrapper);
-  for (const child of toKeep) {
-    parent.appendChild(child);
-  }
+export function wrapContentsInDiv(
+	parent: HTMLElement,
+	wrapperClass: string,
+): void {
+	const doc = parent.ownerDocument;
+	const wrapper = doc.createElement("div");
+	wrapper.className = wrapperClass;
+
+	const children = Array.from(parent.childNodes);
+	const toWrap: ChildNode[] = [];
+	const toKeep: ChildNode[] = [];
+
+	for (const child of children) {
+		if (
+			child.nodeName.toLowerCase() === "script" ||
+			child.nodeName.toLowerCase() === "style"
+		) {
+			toKeep.push(child);
+		} else if (
+			child.nodeType === Node.ELEMENT_NODE &&
+			Array.from((child as HTMLElement).classList).some((cls) =>
+				["mask", "video-wrap", "hover-video"].some((k) =>
+					cls.toLowerCase().includes(k),
+				),
+			)
+		) {
+			toKeep.push(child);
+		} else {
+			toWrap.push(child);
+		}
+	}
+
+	for (const child of toWrap) {
+		wrapper.appendChild(child);
+	}
+
+	parent.appendChild(wrapper);
+	for (const child of toKeep) {
+		parent.appendChild(child);
+	}
 }
 
-export function normalizeRevealDom(root: HTMLElement, classColors: Record<string, string>): void {
-  const sections = Array.from(root.getElementsByTagName('section')).filter(isSlideSection);
-  
-  for (const sec of sections) {
-    sec.classList.add('slide-section');
-    
-    const secBg = getSectionBgColor(Array.from(sec.classList), classColors);
-    if (secBg && !sec.getAttribute('data-background-color')) {
-      sec.setAttribute('data-background-color', secBg);
-    }
-    
-    let badgeEl: HTMLElement | null = null;
-    const divs = Array.from(sec.getElementsByTagName('div'));
-    
-    // Only detect as slide-badge if there is at most one card/badge in the section,
-    // and it is a kapr-specific card or a single card slide layout.
-    const cardDivs = divs.filter(div => {
-      const cls = Array.from(div.classList).join(' ').toLowerCase();
-      return cls.includes('card') || cls.includes('badge');
-    });
+export function normalizeRevealDom(
+	root: HTMLElement,
+	classColors: Record<string, string>,
+): void {
+	const sections = Array.from(root.getElementsByTagName("section")).filter(
+		isSlideSection,
+	);
 
-    if (cardDivs.length === 1) {
-      badgeEl = cardDivs[0];
-    } else if (cardDivs.length > 1) {
-      const kaprCards = cardDivs.filter(div => {
-        const cls = Array.from(div.classList).join(' ').toLowerCase();
-        return cls.includes('kapr-');
-      });
-      if (kaprCards.length === 1) {
-        badgeEl = kaprCards[0];
-      }
-    }
-    
-    if (badgeEl) {
-      badgeEl.classList.add('slide-badge');
-      const imgs = Array.from(sec.getElementsByTagName('img'));
-      for (const img of imgs) {
-        img.classList.add('slide-image-cover');
-        if (img.parentElement) {
-          img.parentElement.classList.add('slide-image-container');
-        }
-      }
-      continue;
-    }
-    
-    // Look for layout children
-    const directChildren: HTMLElement[] = [];
-    for (let i = 0; i < sec.children.length; i++) {
-      const child = sec.children[i] as HTMLElement;
-      if (child.tagName.toLowerCase() === 'div' || child.tagName.toLowerCase() === 'section') {
-        const classesStr = Array.from(child.classList).join(' ').toLowerCase();
-        if (!['menu', 'nav', 'footer', 'mask', 'header', 'banner'].some(k => classesStr.includes(k))) {
-          directChildren.push(child);
-        }
-      }
-    }
-    
-    let gridWrapper: HTMLElement | null = null;
-    let layoutElements = directChildren;
-    if (directChildren.length === 1) {
-      const wrapper = directChildren[0];
-      const wrapperClasses = Array.from(wrapper.classList).join(' ').toLowerCase();
-      if (['grid', 'container', 'row', 'wrap', 'bleed'].some(k => wrapperClasses.includes(k))) {
-        const wrapperChildren: HTMLElement[] = [];
-        for (let i = 0; i < wrapper.children.length; i++) {
-          const sub = wrapper.children[i] as HTMLElement;
-          if (sub.tagName.toLowerCase() === 'div' || sub.tagName.toLowerCase() === 'section') {
-            const subClasses = Array.from(sub.classList).join(' ').toLowerCase();
-            if (!['mask', 'video-wrap', 'hover-video'].some(k => subClasses.includes(k))) {
-              wrapperChildren.push(sub);
-            }
-          }
-        }
-        if (wrapperChildren.length > 0) {
-          gridWrapper = wrapper;
-          layoutElements = wrapperChildren;
-        }
-      }
-    }
-    
-    if (layoutElements.length === 2) {
-      const parentContainer = gridWrapper ? gridWrapper : sec;
-      parentContainer.classList.add('slide-split-layout');
-      
-      for (const col of layoutElements) {
-        col.classList.add('slide-column');
-        
-        const colBg = getSectionBgColor(Array.from(col.classList), classColors);
-        if (colBg) {
-          col.style.setProperty('background-color', colBg, 'important');
-        }
-        
-        const imgEl = col.querySelector('img');
-        if (imgEl) {
-          col.classList.add('slide-image-container');
-          imgEl.classList.add('slide-image-cover');
-        } else {
-          let textWrapper: HTMLElement | null = null;
-          const children = Array.from(col.children).filter(c => c.tagName.toLowerCase() === 'div') as HTMLElement[];
-          if (children.length === 1 && Array.from(children[0].classList).some(cls => ['text', 'head'].some(k => cls.toLowerCase().includes(k)))) {
-            textWrapper = children[0];
-          }
-          
-          if (textWrapper) {
-            textWrapper.classList.add('slide-text-container');
-          } else {
-            wrapContentsInDiv(col, 'slide-text-container');
-          }
-        }
-      }
-      continue;
-    } else if (layoutElements.length > 2) {
-      for (const col of layoutElements) {
-        const colBg = getSectionBgColor(Array.from(col.classList), classColors);
-        if (colBg) {
-          col.style.setProperty('background-color', colBg, 'important');
-        }
-      }
-      continue;
-    }
-    
-    const imgEl = sec.querySelector('img');
-    const hasText = sec.querySelector('h1, h2, h3, p') !== null;
-    if (imgEl && !hasText) {
-      const parent = imgEl.parentElement;
-      if (parent) {
-        parent.classList.add('slide-image-container');
-      }
-      imgEl.classList.add('slide-image-cover');
-    } else {
-      let textWrapper: HTMLElement | null = null;
-      const divs = Array.from(sec.getElementsByTagName('div'));
-      for (const div of divs) {
-        const divClasses = Array.from(div.classList).join(' ').toLowerCase();
-        if (['hero-wrap', 'container', 'front'].some(k => divClasses.includes(k))) {
-          textWrapper = div;
-          break;
-        }
-      }
-      if (textWrapper) {
-        textWrapper.classList.add('slide-text-container');
-      } else {
-        wrapContentsInDiv(sec, 'slide-text-container');
-      }
-    }
-  }
+	for (const sec of sections) {
+		sec.classList.add("slide-section");
+
+		const secBg = getSectionBgColor(Array.from(sec.classList), classColors);
+		if (secBg && !sec.getAttribute("data-background-color")) {
+			sec.setAttribute("data-background-color", secBg);
+		}
+
+		let badgeEl: HTMLElement | null = null;
+		const divs = Array.from(sec.getElementsByTagName("div"));
+
+		// Only detect as slide-badge if there is at most one card/badge in the section,
+		// and it is a kapr-specific card or a single card slide layout.
+		const cardDivs = divs.filter((div) => {
+			const cls = Array.from(div.classList).join(" ").toLowerCase();
+			return cls.includes("card") || cls.includes("badge");
+		});
+
+		if (cardDivs.length === 1) {
+			badgeEl = cardDivs[0];
+		} else if (cardDivs.length > 1) {
+			const kaprCards = cardDivs.filter((div) => {
+				const cls = Array.from(div.classList).join(" ").toLowerCase();
+				return cls.includes("kapr-");
+			});
+			if (kaprCards.length === 1) {
+				badgeEl = kaprCards[0];
+			}
+		}
+
+		if (badgeEl) {
+			badgeEl.classList.add("slide-badge");
+			const imgs = Array.from(sec.getElementsByTagName("img"));
+			for (const img of imgs) {
+				img.classList.add("slide-image-cover");
+				if (img.parentElement) {
+					img.parentElement.classList.add("slide-image-container");
+				}
+			}
+			continue;
+		}
+
+		// Look for layout children
+		const directChildren: HTMLElement[] = [];
+		for (let i = 0; i < sec.children.length; i++) {
+			const child = sec.children[i] as HTMLElement;
+			if (
+				child.tagName.toLowerCase() === "div" ||
+				child.tagName.toLowerCase() === "section"
+			) {
+				const classesStr = Array.from(child.classList).join(" ").toLowerCase();
+				if (
+					!["menu", "nav", "footer", "mask", "header", "banner"].some((k) =>
+						classesStr.includes(k),
+					)
+				) {
+					directChildren.push(child);
+				}
+			}
+		}
+
+		let gridWrapper: HTMLElement | null = null;
+		let layoutElements = directChildren;
+		if (directChildren.length === 1) {
+			const wrapper = directChildren[0];
+			const wrapperClasses = Array.from(wrapper.classList)
+				.join(" ")
+				.toLowerCase();
+			if (
+				["grid", "container", "row", "wrap", "bleed"].some((k) =>
+					wrapperClasses.includes(k),
+				)
+			) {
+				const wrapperChildren: HTMLElement[] = [];
+				for (let i = 0; i < wrapper.children.length; i++) {
+					const sub = wrapper.children[i] as HTMLElement;
+					if (
+						sub.tagName.toLowerCase() === "div" ||
+						sub.tagName.toLowerCase() === "section"
+					) {
+						const subClasses = Array.from(sub.classList)
+							.join(" ")
+							.toLowerCase();
+						if (
+							!["mask", "video-wrap", "hover-video"].some((k) =>
+								subClasses.includes(k),
+							)
+						) {
+							wrapperChildren.push(sub);
+						}
+					}
+				}
+				if (wrapperChildren.length > 0) {
+					gridWrapper = wrapper;
+					layoutElements = wrapperChildren;
+				}
+			}
+		}
+
+		if (layoutElements.length === 2) {
+			const parentContainer = gridWrapper ? gridWrapper : sec;
+			parentContainer.classList.add("slide-split-layout");
+
+			for (const col of layoutElements) {
+				col.classList.add("slide-column");
+
+				const colBg = getSectionBgColor(Array.from(col.classList), classColors);
+				if (colBg) {
+					col.style.setProperty("background-color", colBg, "important");
+				}
+
+				const imgEl = col.querySelector("img");
+				if (imgEl) {
+					col.classList.add("slide-image-container");
+					imgEl.classList.add("slide-image-cover");
+				} else {
+					let textWrapper: HTMLElement | null = null;
+					const children = Array.from(col.children).filter(
+						(c) => c.tagName.toLowerCase() === "div",
+					) as HTMLElement[];
+					if (
+						children.length === 1 &&
+						Array.from(children[0].classList).some((cls) =>
+							["text", "head"].some((k) => cls.toLowerCase().includes(k)),
+						)
+					) {
+						textWrapper = children[0];
+					}
+
+					if (textWrapper) {
+						textWrapper.classList.add("slide-text-container");
+					} else {
+						wrapContentsInDiv(col, "slide-text-container");
+					}
+				}
+			}
+			continue;
+		} else if (layoutElements.length > 2) {
+			for (const col of layoutElements) {
+				const colBg = getSectionBgColor(Array.from(col.classList), classColors);
+				if (colBg) {
+					col.style.setProperty("background-color", colBg, "important");
+				}
+			}
+			continue;
+		}
+
+		const imgEl = sec.querySelector("img");
+		const hasText = sec.querySelector("h1, h2, h3, p") !== null;
+		if (imgEl && !hasText) {
+			const parent = imgEl.parentElement;
+			if (parent) {
+				parent.classList.add("slide-image-container");
+			}
+			imgEl.classList.add("slide-image-cover");
+		} else {
+			let textWrapper: HTMLElement | null = null;
+			const divs = Array.from(sec.getElementsByTagName("div"));
+			for (const div of divs) {
+				const divClasses = Array.from(div.classList).join(" ").toLowerCase();
+				if (
+					["hero-wrap", "container", "front"].some((k) =>
+						divClasses.includes(k),
+					)
+				) {
+					textWrapper = div;
+					break;
+				}
+			}
+			if (textWrapper) {
+				textWrapper.classList.add("slide-text-container");
+			} else {
+				wrapContentsInDiv(sec, "slide-text-container");
+			}
+		}
+	}
 }
 
 export const CUSTOM_CSS_OVERRIDE = `
@@ -537,355 +607,402 @@ body.reveal-mode > :not(.reveal):not(.webflow2reveal-close) {
 `;
 
 export async function convertToReveal(options: ConvertOptions): Promise<void> {
-  const target = options.targetElement || document.body;
-  let htmlContent = options.htmlContent || '';
-  const isInPlace = !htmlContent && !options.sourceUrl;
+	const target = options.targetElement || document.body;
+	let htmlContent = options.htmlContent || "";
+	const isInPlace = !htmlContent && !options.sourceUrl;
 
-  // Capture original body background styles before conversion / Reveal.js initialization
-  const bodyStyles = window.getComputedStyle(document.body);
-  const bgCol = bodyStyles.backgroundColor;
-  const bgImg = bodyStyles.backgroundImage;
-  const bgSize = bodyStyles.backgroundSize;
-  const bgRepeat = bodyStyles.backgroundRepeat;
-  const bgPos = bodyStyles.backgroundPosition;
-  const bgAttachment = bodyStyles.backgroundAttachment;
-  
-  if (!htmlContent && options.sourceUrl) {
-    console.log(`Fetching Webflow page content from: ${options.sourceUrl}`);
-    const fetchUrl = options.corsProxy 
-      ? options.corsProxy + encodeURIComponent(options.sourceUrl)
-      : options.sourceUrl;
-      
-    const resp = await fetch(fetchUrl);
-    if (!resp.ok) {
-      throw new Error(`Failed to fetch Webflow source page. Status: ${resp.status}`);
-    }
-    htmlContent = await resp.text();
-  }
-  
-  const classColors: Record<string, string> = {};
+	// Capture original body background styles before conversion / Reveal.js initialization
+	const bodyStyles = window.getComputedStyle(document.body);
+	const bgCol = bodyStyles.backgroundColor;
+	const bgImg = bodyStyles.backgroundImage;
+	const bgSize = bodyStyles.backgroundSize;
+	const bgRepeat = bodyStyles.backgroundRepeat;
+	const bgPos = bodyStyles.backgroundPosition;
+	const bgAttachment = bodyStyles.backgroundAttachment;
 
-  // Extract colors from active stylesheets in-place
-  if (isInPlace) {
-    for (let i = 0; i < document.styleSheets.length; i++) {
-      const sheet = document.styleSheets[i];
-      try {
-        const rules = sheet.cssRules || sheet.rules;
-        if (rules) {
-          for (let j = 0; j < rules.length; j++) {
-            const rule = rules[j] as CSSStyleRule;
-            if (rule.selectorText && rule.style) {
-              const bgColor = rule.style.backgroundColor || rule.style.background;
-              if (bgColor && !['transparent', 'rgba(0, 0, 0, 0)', 'rgba(0,0,0,0)', 'initial', 'inherit'].includes(bgColor)) {
-                const parts = rule.selectorText.split(',');
-                for (let part of parts) {
-                  part = part.trim();
-                  const classRegex = /\.([a-zA-Z0-9_-]+)/g;
-                  let classMatch: RegExpExecArray | null;
-                  while ((classMatch = classRegex.exec(part)) !== null) {
-                    classColors[classMatch[1]] = bgColor;
-                  }
-                }
-              }
-            }
-          }
-        }
-      } catch (e) {
-        // Ignore CORS errors on stylesheet rule reading
-      }
-    }
-  }
+	if (!htmlContent && options.sourceUrl) {
+		console.log(`Fetching Webflow page content from: ${options.sourceUrl}`);
+		const fetchUrl = options.corsProxy
+			? options.corsProxy + encodeURIComponent(options.sourceUrl)
+			: options.sourceUrl;
 
-  const doc = isInPlace ? document : new DOMParser().parseFromString(htmlContent, 'text/html');
+		const resp = await fetch(fetchUrl);
+		if (!resp.ok) {
+			throw new Error(
+				`Failed to fetch Webflow source page. Status: ${resp.status}`,
+			);
+		}
+		htmlContent = await resp.text();
+	}
 
-  // Remove excluded elements from the DOM/parsed document
-  let selectors: string[] = [];
-  if (options.excludeSelectors) {
-    if (Array.isArray(options.excludeSelectors)) {
-      selectors = options.excludeSelectors;
-    } else if (typeof options.excludeSelectors === 'string') {
-      selectors = options.excludeSelectors.split(',').map(s => s.trim()).filter(Boolean);
-    }
-  }
-  if (selectors.length > 0) {
-    for (const selector of selectors) {
-      try {
-        const elList = doc.querySelectorAll(selector);
-        elList.forEach(el => el.remove());
-      } catch (err) {
-        console.warn(`Warning: Invalid selector for exclusion: ${selector}`, err);
-      }
-    }
-  }
+	const classColors: Record<string, string> = {};
 
-  // 1. Parse inline style tags
-  const styleTags = Array.from(doc.getElementsByTagName('style'));
-  for (const style of styleTags) {
-    if (style.textContent) {
-      Object.assign(classColors, parseCssBackgroundColors(style.textContent));
-    }
-  }
+	// Extract colors from active stylesheets in-place
+	if (isInPlace) {
+		for (let i = 0; i < document.styleSheets.length; i++) {
+			const sheet = document.styleSheets[i];
+			try {
+				const rules = sheet.cssRules || sheet.rules;
+				if (rules) {
+					for (let j = 0; j < rules.length; j++) {
+						const rule = rules[j] as CSSStyleRule;
+						if (rule.selectorText && rule.style) {
+							const bgColor =
+								rule.style.backgroundColor || rule.style.background;
+							if (
+								bgColor &&
+								![
+									"transparent",
+									"rgba(0, 0, 0, 0)",
+									"rgba(0,0,0,0)",
+									"initial",
+									"inherit",
+								].includes(bgColor)
+							) {
+								const parts = rule.selectorText.split(",");
+								for (let part of parts) {
+									part = part.trim();
+									const classRegex = /\.([a-zA-Z0-9_-]+)/g;
+									let classMatch: RegExpExecArray | null;
+									while ((classMatch = classRegex.exec(part)) !== null) {
+										classColors[classMatch[1]] = bgColor;
+									}
+								}
+							}
+						}
+					}
+				}
+			} catch (e) {
+				// Ignore CORS errors on stylesheet rule reading
+			}
+		}
+	}
 
-  // 2. Parse external link stylesheets
-  const linkTags = Array.from(doc.querySelectorAll('link[rel="stylesheet"]')) as HTMLLinkElement[];
-  for (const link of linkTags) {
-    const href = link.getAttribute('href');
-    if (!href) continue;
+	const doc = isInPlace
+		? document
+		: new DOMParser().parseFromString(htmlContent, "text/html");
 
-    let cssUrl = href;
-    if (href.startsWith('//')) {
-      cssUrl = 'https:' + href;
-    } else if (!href.startsWith('http') && options.sourceUrl) {
-      cssUrl = new URL(href, options.sourceUrl).href;
-    } else if (!href.startsWith('http')) {
-      cssUrl = new URL(href, window.location.href).href;
-    }
+	// Remove excluded elements from the DOM/parsed document
+	let selectors: string[] = [];
+	if (options.excludeSelectors) {
+		if (Array.isArray(options.excludeSelectors)) {
+			selectors = options.excludeSelectors;
+		} else if (typeof options.excludeSelectors === "string") {
+			selectors = options.excludeSelectors
+				.split(",")
+				.map((s) => s.trim())
+				.filter(Boolean);
+		}
+	}
+	if (selectors.length > 0) {
+		for (const selector of selectors) {
+			try {
+				const elList = doc.querySelectorAll(selector);
+				elList.forEach((el) => el.remove());
+			} catch (err) {
+				console.warn(
+					`Warning: Invalid selector for exclusion: ${selector}`,
+					err,
+				);
+			}
+		}
+	}
 
-    try {
-      const fetchUrl = options.corsProxy ? options.corsProxy + encodeURIComponent(cssUrl) : cssUrl;
-      const cssResp = await fetch(fetchUrl);
-      if (cssResp.ok) {
-        const text = await cssResp.text();
-        Object.assign(classColors, parseCssBackgroundColors(text));
-      }
-    } catch (e) {
-      console.warn(`Warning: Could not fetch stylesheet ${cssUrl}:`, e);
-    }
-  }
+	// 1. Parse inline style tags
+	const styleTags = Array.from(doc.getElementsByTagName("style"));
+	for (const style of styleTags) {
+		if (style.textContent) {
+			Object.assign(classColors, parseCssBackgroundColors(style.textContent));
+		}
+	}
 
-  // 3. Locate or scaffold Reveal container
-  let revealDiv = doc.querySelector('div.reveal') as HTMLElement | null;
-  let slidesDiv = doc.querySelector('div.reveal > div.slides') as HTMLElement | null;
+	// 2. Parse external link stylesheets
+	const linkTags = Array.from(
+		doc.querySelectorAll('link[rel="stylesheet"]'),
+	) as HTMLLinkElement[];
+	for (const link of linkTags) {
+		const href = link.getAttribute("href");
+		if (!href) continue;
 
-  if (!revealDiv || !slidesDiv) {
-    const allSections = Array.from(doc.getElementsByTagName('section'));
-    const sections = allSections.filter(isSlideSection);
+		let cssUrl = href;
+		if (href.startsWith("//")) {
+			cssUrl = "https:" + href;
+		} else if (!href.startsWith("http") && options.sourceUrl) {
+			cssUrl = new URL(href, options.sourceUrl).href;
+		} else if (!href.startsWith("http")) {
+			cssUrl = new URL(href, window.location.href).href;
+		}
 
-    revealDiv = document.createElement('div');
-    revealDiv.className = 'reveal';
-    slidesDiv = document.createElement('div');
-    slidesDiv.className = 'slides';
-    revealDiv.appendChild(slidesDiv);
+		try {
+			const fetchUrl = options.corsProxy
+				? options.corsProxy + encodeURIComponent(cssUrl)
+				: cssUrl;
+			const cssResp = await fetch(fetchUrl);
+			if (cssResp.ok) {
+				const text = await cssResp.text();
+				Object.assign(classColors, parseCssBackgroundColors(text));
+			}
+		} catch (e) {
+			console.warn(`Warning: Could not fetch stylesheet ${cssUrl}:`, e);
+		}
+	}
 
-    for (const sec of sections) {
-      const secNode = isInPlace ? (sec.cloneNode(true) as HTMLElement) : sec;
-      slidesDiv.appendChild(secNode);
-    }
-  }
+	// 3. Locate or scaffold Reveal container
+	let revealDiv = doc.querySelector("div.reveal") as HTMLElement | null;
+	let slidesDiv = doc.querySelector(
+		"div.reveal > div.slides",
+	) as HTMLElement | null;
 
-  // 4. Normalize DOM structure inside reveal
-  normalizeRevealDom(revealDiv, classColors);
+	if (!revealDiv || !slidesDiv) {
+		const allSections = Array.from(doc.getElementsByTagName("section"));
+		const sections = allSections.filter(isSlideSection);
 
-  // Find body background color as fallback for transparent slides
-  let bodyBg: string | null = null;
-  if (document.body) {
-    bodyBg = getSectionBgColor(Array.from(document.body.classList), classColors);
-  }
+		revealDiv = document.createElement("div");
+		revealDiv.className = "reveal";
+		slidesDiv = document.createElement("div");
+		slidesDiv.className = "slides";
+		revealDiv.appendChild(slidesDiv);
 
-  // 5. Determine background brightness light/dark styles
-  const finalSections = Array.from(slidesDiv.getElementsByTagName('section'));
-  for (const sec of finalSections) {
-    let bg = sec.getAttribute('data-background-color');
-    if (bg) {
-      bg = bg.trim().toLowerCase();
-      if (['transparent', '#0000', 'rgba(0,0,0,0)', 'rgba(0, 0, 0, 0)'].includes(bg)) {
-        bg = bodyBg || '#000000';
-      }
-    }
-    if (bg) {
-      const bgVal = bg.trim().toLowerCase();
-      let isLight = false;
-      
-      if (bgVal.startsWith('#')) {
-        const hex = bgVal.substring(1);
-        try {
-          let r = 255, g = 255, b = 255;
-          if (hex.length === 3) {
-            r = parseInt(hex[0] + hex[0], 16);
-            g = parseInt(hex[1] + hex[1], 16);
-            b = parseInt(hex[2] + hex[2], 16);
-          } else if (hex.length === 6) {
-            r = parseInt(hex.substring(0, 2), 16);
-            g = parseInt(hex.substring(2, 4), 16);
-            b = parseInt(hex.substring(4, 6), 16);
-          }
-          const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
-          if (luminance > 0.6) {
-            isLight = true;
-          }
-        } catch (_) {}
-      } else if (bgVal.startsWith('rgb')) {
-        const parts = bgVal.match(/\d+/g);
-        if (parts && parts.length >= 3) {
-          const r = parseInt(parts[0], 10);
-          const g = parseInt(parts[1], 10);
-          const b = parseInt(parts[2], 10);
-          const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
-          if (luminance > 0.6) {
-            isLight = true;
-          }
-        }
-      } else if (['white', 'yellow', 'cyan', 'lime'].includes(bgVal)) {
-        isLight = true;
-      }
+		for (const sec of sections) {
+			const secNode = isInPlace ? (sec.cloneNode(true) as HTMLElement) : sec;
+			slidesDiv.appendChild(secNode);
+		}
+	}
 
-      if (isLight) {
-        sec.classList.add('slide-light-bg');
-      } else {
-        sec.classList.add('slide-dark-bg');
-      }
-    }
-  }
+	// 4. Normalize DOM structure inside reveal
+	normalizeRevealDom(revealDiv, classColors);
 
-  // 6. Clear target container and mount
-  if (isInPlace && target === document.body) {
-    const isScrollView = new URLSearchParams(window.location.search).get('view') === 'scroll';
-    if (isScrollView) {
-      document.documentElement.classList.add('reveal-scroll-active');
-      document.body.classList.add('reveal-scroll-active');
-    }
-    document.documentElement.classList.add('reveal-mode');
-    document.body.classList.add('reveal-mode');
-    document.body.appendChild(revealDiv);
-    
-    // Add close button
-    if (!document.querySelector('.webflow2reveal-close')) {
-      const closeBtn = document.createElement('div');
-      closeBtn.className = 'webflow2reveal-close';
-      closeBtn.innerHTML = '&times;';
-      closeBtn.addEventListener('click', () => {
-        const url = new URL(window.location.href);
-        url.searchParams.delete('reveal');
-        url.searchParams.delete('view');
-        window.location.href = url.pathname + url.search;
-      });
-      document.body.appendChild(closeBtn);
-    }
-  } else {
-    target.innerHTML = '';
-    target.appendChild(revealDiv);
-  }
+	// Find body background color as fallback for transparent slides
+	let bodyBg: string | null = null;
+	if (document.body) {
+		bodyBg = getSectionBgColor(
+			Array.from(document.body.classList),
+			classColors,
+		);
+	}
 
-  // 7. Inject styles
-  let styleEl = document.head.querySelector('#webflow2reveal-styles') as HTMLStyleElement | null;
-  if (!styleEl) {
-    styleEl = document.createElement('style');
-    styleEl.id = 'webflow2reveal-styles';
-    document.head.appendChild(styleEl);
-  }
+	// 5. Determine background brightness light/dark styles
+	const finalSections = Array.from(slidesDiv.getElementsByTagName("section"));
+	for (const sec of finalSections) {
+		let bg = sec.getAttribute("data-background-color");
+		if (bg) {
+			bg = bg.trim().toLowerCase();
+			if (
+				["transparent", "#0000", "rgba(0,0,0,0)", "rgba(0, 0, 0, 0)"].includes(
+					bg,
+				)
+			) {
+				bg = bodyBg || "#000000";
+			}
+		}
+		if (bg) {
+			const bgVal = bg.trim().toLowerCase();
+			let isLight = false;
 
-  let dynamicBodyStyle = '';
-  if (bgCol) dynamicBodyStyle += `background-color: ${bgCol} !important;\n`;
-  if (bgImg) dynamicBodyStyle += `background-image: ${bgImg} !important;\n`;
-  if (bgSize) dynamicBodyStyle += `background-size: ${bgSize} !important;\n`;
-  if (bgRepeat) dynamicBodyStyle += `background-repeat: ${bgRepeat} !important;\n`;
-  if (bgPos) dynamicBodyStyle += `background-position: ${bgPos} !important;\n`;
-  if (bgAttachment) dynamicBodyStyle += `background-attachment: ${bgAttachment} !important;\n`;
+			if (bgVal.startsWith("#")) {
+				const hex = bgVal.substring(1);
+				try {
+					let r = 255,
+						g = 255,
+						b = 255;
+					if (hex.length === 3) {
+						r = parseInt(hex[0] + hex[0], 16);
+						g = parseInt(hex[1] + hex[1], 16);
+						b = parseInt(hex[2] + hex[2], 16);
+					} else if (hex.length === 6) {
+						r = parseInt(hex.substring(0, 2), 16);
+						g = parseInt(hex.substring(2, 4), 16);
+						b = parseInt(hex.substring(4, 6), 16);
+					}
+					const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
+					if (luminance > 0.6) {
+						isLight = true;
+					}
+				} catch (_) {}
+			} else if (bgVal.startsWith("rgb")) {
+				const parts = bgVal.match(/\d+/g);
+				if (parts && parts.length >= 3) {
+					const r = parseInt(parts[0], 10);
+					const g = parseInt(parts[1], 10);
+					const b = parseInt(parts[2], 10);
+					const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
+					if (luminance > 0.6) {
+						isLight = true;
+					}
+				}
+			} else if (["white", "yellow", "cyan", "lime"].includes(bgVal)) {
+				isLight = true;
+			}
 
-  styleEl.textContent = CUSTOM_CSS_OVERRIDE + `
+			if (isLight) {
+				sec.classList.add("slide-light-bg");
+			} else {
+				sec.classList.add("slide-dark-bg");
+			}
+		}
+	}
+
+	// 6. Clear target container and mount
+	if (isInPlace && target === document.body) {
+		const isScrollView =
+			new URLSearchParams(window.location.search).get("view") === "scroll";
+		if (isScrollView) {
+			document.documentElement.classList.add("reveal-scroll-active");
+			document.body.classList.add("reveal-scroll-active");
+		}
+		document.documentElement.classList.add("reveal-mode");
+		document.body.classList.add("reveal-mode");
+		document.body.appendChild(revealDiv);
+
+		// Add close button
+		if (!document.querySelector(".webflow2reveal-close")) {
+			const closeBtn = document.createElement("div");
+			closeBtn.className = "webflow2reveal-close";
+			closeBtn.innerHTML = "&times;";
+			closeBtn.addEventListener("click", () => {
+				const url = new URL(window.location.href);
+				url.searchParams.delete("reveal");
+				url.searchParams.delete("view");
+				window.location.href = url.pathname + url.search;
+			});
+			document.body.appendChild(closeBtn);
+		}
+	} else {
+		target.innerHTML = "";
+		target.appendChild(revealDiv);
+	}
+
+	// 7. Inject styles
+	let styleEl = document.head.querySelector(
+		"#webflow2reveal-styles",
+	) as HTMLStyleElement | null;
+	if (!styleEl) {
+		styleEl = document.createElement("style");
+		styleEl.id = "webflow2reveal-styles";
+		document.head.appendChild(styleEl);
+	}
+
+	let dynamicBodyStyle = "";
+	if (bgCol) dynamicBodyStyle += `background-color: ${bgCol} !important;\n`;
+	if (bgImg) dynamicBodyStyle += `background-image: ${bgImg} !important;\n`;
+	if (bgSize) dynamicBodyStyle += `background-size: ${bgSize} !important;\n`;
+	if (bgRepeat)
+		dynamicBodyStyle += `background-repeat: ${bgRepeat} !important;\n`;
+	if (bgPos) dynamicBodyStyle += `background-position: ${bgPos} !important;\n`;
+	if (bgAttachment)
+		dynamicBodyStyle += `background-attachment: ${bgAttachment} !important;\n`;
+
+	styleEl.textContent =
+		CUSTOM_CSS_OVERRIDE +
+		`
     body.reveal-viewport {
       ${dynamicBodyStyle}
     }
   `;
 
-  // Inject Reveal css stylesheet
-  if (!document.head.querySelector('link[href*="reveal.min.css"]')) {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = 'https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css';
-    document.head.appendChild(link);
-  }
+	// Inject Reveal css stylesheet
+	if (!document.head.querySelector('link[href*="reveal.min.css"]')) {
+		const link = document.createElement("link");
+		link.rel = "stylesheet";
+		link.href =
+			"https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css";
+		document.head.appendChild(link);
+	}
 
-  // 8. Inject scripts and initialize Reveal
-  if (options.onBeforeInit) {
-    options.onBeforeInit();
-  }
+	// 8. Inject scripts and initialize Reveal
+	if (options.onBeforeInit) {
+		options.onBeforeInit();
+	}
 
-  const runInit = () => {
-    // @ts-ignore
-    if (typeof Reveal !== 'undefined') {
-      const isScrollView = new URLSearchParams(window.location.search).get('view') === 'scroll';
-      const defaultRevealOptions = {
-        width: 1440,
-        height: 900,
-        margin: 0,
-        center: false,
-        minScale: 0.2,
-        maxScale: 2.0,
-        hash: true,
-        transition: 'slide',
-        backgroundTransition: 'slide',
-        view: isScrollView ? 'scroll' : undefined,
-        disableLayout: true
-      };
-      
-      const mergedRevealOptions = {
-        ...defaultRevealOptions,
-        ...(options.revealOptions || {})
-      };
+	const runInit = () => {
+		// @ts-ignore
+		if (typeof Reveal !== "undefined") {
+			const isScrollView =
+				new URLSearchParams(window.location.search).get("view") === "scroll";
+			const defaultRevealOptions = {
+				width: 1440,
+				height: 900,
+				margin: 0,
+				center: false,
+				minScale: 0.2,
+				maxScale: 2.0,
+				hash: true,
+				transition: "slide",
+				backgroundTransition: "slide",
+				view: isScrollView ? "scroll" : undefined,
+				disableLayout: true,
+			};
 
-      // @ts-ignore
-      Reveal.initialize(mergedRevealOptions).then(() => {
-        if (mergedRevealOptions.disableLayout) {
-          const revealEl = document.querySelector('.reveal');
-          if (revealEl) {
-            revealEl.classList.add('reveal-byol');
-          }
-        }
-        document.documentElement.classList.add('reveal-mode');
-        document.body.classList.add('reveal-mode');
-        if (options.onAfterInit) {
-          options.onAfterInit();
-        }
-      });
-    } else {
-      console.error('Reveal.js failed to load.');
-    }
-  };
+			const mergedRevealOptions = {
+				...defaultRevealOptions,
+				...(options.revealOptions || {}),
+			};
 
-  // Check if Reveal is already loaded globally
-  // @ts-ignore
-  if (typeof Reveal !== 'undefined') {
-    runInit();
-  } else {
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.js';
-    script.onload = runInit;
-    document.body.appendChild(script);
-  }
+			// @ts-ignore
+			Reveal.initialize(mergedRevealOptions).then(() => {
+				if (mergedRevealOptions.disableLayout) {
+					const revealEl = document.querySelector(".reveal");
+					if (revealEl) {
+						revealEl.classList.add("reveal-byol");
+					}
+				}
+				document.documentElement.classList.add("reveal-mode");
+				document.body.classList.add("reveal-mode");
+				if (options.onAfterInit) {
+					options.onAfterInit();
+				}
+			});
+		} else {
+			console.error("Reveal.js failed to load.");
+		}
+	};
+
+	// Check if Reveal is already loaded globally
+	// @ts-ignore
+	if (typeof Reveal !== "undefined") {
+		runInit();
+	} else {
+		const script = document.createElement("script");
+		script.src =
+			"https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.js";
+		script.onload = runInit;
+		document.body.appendChild(script);
+	}
 }
 
 // Auto-initialize on load if ?reveal=1 is in URL
-if (typeof window !== 'undefined') {
-  const init = () => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('reveal') === '1' || params.get('reveal') === 'true') {
-      const globalOpts = (window as any).webflow2revealOptions || {};
-      convertToReveal(globalOpts).catch(err => {
-        console.error('Failed to auto-convert to Reveal:', err);
-      });
-    }
+if (typeof window !== "undefined") {
+	const init = () => {
+		const params = new URLSearchParams(window.location.search);
+		if (params.get("reveal") === "1" || params.get("reveal") === "true") {
+			const globalOpts = (window as any).webflow2revealOptions || {};
+			convertToReveal(globalOpts).catch((err) => {
+				console.error("Failed to auto-convert to Reveal:", err);
+			});
+		}
 
-    // Hook up click event on any element with data-w2r-trigger or class w2r-trigger
-    document.addEventListener('click', (e) => {
-      const target = e.target as HTMLElement;
-      const trigger = target.closest('[data-w2r-trigger], .w2r-trigger, #w2r-trigger');
-      if (trigger) {
-        e.preventDefault();
-        const url = new URL(window.location.href);
-        url.searchParams.set('reveal', '1');
-        window.history.pushState({}, '', url.pathname + url.search + url.hash);
-        const globalOpts = (window as any).webflow2revealOptions || {};
-        convertToReveal(globalOpts).catch(err => {
-          console.error('Failed to convert to Reveal:', err);
-        });
-      }
-    });
-  };
+		// Hook up click event on any element with data-w2r-trigger or class w2r-trigger
+		document.addEventListener("click", (e) => {
+			const target = e.target as HTMLElement;
+			const trigger = target.closest(
+				"[data-w2r-trigger], .w2r-trigger, #w2r-trigger",
+			);
+			if (trigger) {
+				e.preventDefault();
+				const url = new URL(window.location.href);
+				url.searchParams.set("reveal", "1");
+				window.history.pushState({}, "", url.pathname + url.search + url.hash);
+				const globalOpts = (window as any).webflow2revealOptions || {};
+				convertToReveal(globalOpts).catch((err) => {
+					console.error("Failed to convert to Reveal:", err);
+				});
+			}
+		});
+	};
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", init);
+	} else {
+		init();
+	}
 }

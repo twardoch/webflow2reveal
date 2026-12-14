@@ -34,13 +34,13 @@ The CLI is a [Fire](https://github.com/google/python-fire) wrapper over the
 webflow2reveal <source> [--output index.html] [--serve] [--port 8000] [--exclude "<selectors>"]
 ```
 
-| Argument / flag | Default       | Notes                                                                |
-| --------------- | ------------- | -------------------------------------------------------------------- |
-| `source`        | —             | `http(s)://` URL **or** a local HTML file path of the Webflow page.  |
-| `--output`      | `index.html`  | Output file for the generated deck. Parent dirs are created.         |
-| `--serve`       | `False`       | After writing, start a local `http.server` in the output directory.  |
-| `--port`        | `8000`        | Port for the dev server (only with `--serve`).                       |
-| `--exclude`     | `None`        | Comma-separated CSS selectors whose matching elements are removed before conversion. |
+| Argument / flag | Default      | Notes                                                                                |
+| --------------- | ------------ | ------------------------------------------------------------------------------------ |
+| `source`        | —            | `http(s)://` URL **or** a local HTML file path of the Webflow page.                  |
+| `--output`      | `index.html` | Output file for the generated deck. Parent dirs are created.                         |
+| `--serve`       | `False`      | After writing, start a local `http.server` in the output directory.                  |
+| `--port`        | `8000`       | Port for the dev server (only with `--serve`).                                       |
+| `--exclude`     | `None`       | Comma-separated CSS selectors whose matching elements are removed before conversion. |
 
 When `source` is a URL, linked stylesheets are fetched (with a 5 s timeout) so
 their background colours can be resolved; when it is a local file, stylesheet
@@ -61,7 +61,7 @@ in an inline (or `*reveal_config*`) script, those selectors are scraped at build
 time and merged with `--exclude` (duplicates removed). The same block can set a
 top-level `disableLayout: false` to opt the generated deck out of the default
 "bring your own layout" mode. See
-[In Webflow]({{ '/usage/webflow/' | relative_url }}#4-configure-both-implementations-from-one-block)
+\[In Webflow\]({{ '/usage/webflow/' | relative_url }}#4-configure-both-implementations-from-one-block)
 for the shared-configuration workflow.
 
 ### Examples
@@ -108,5 +108,5 @@ content.
 
 ## How conversion works
 
-See [How it works]({{ '/how-it-works/' | relative_url }}) for the shared
+See \[How it works\]({{ '/how-it-works/' | relative_url }}) for the shared
 DOM-normalization and colour-resolution algorithm.

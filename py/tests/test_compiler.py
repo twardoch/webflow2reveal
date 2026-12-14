@@ -47,15 +47,15 @@ FIXTURE = """<!DOCTYPE html>
 
 
 def test_parse_css_background_colors_reads_class_colors() -> None:
-    colors = parse_css_background_colors(
-        ".a { background-color: #fff; } .b { background: #000; }"
-    )
+    colors = parse_css_background_colors(".a { background-color: #fff; } .b { background: #000; }")
     assert colors["a"] == "#fff"
     assert colors["b"] == "#000"
 
 
 def test_parse_css_background_colors_ignores_comments() -> None:
-    colors = parse_css_background_colors("/* .x { background-color: red } */ .y { background-color: blue }")
+    colors = parse_css_background_colors(
+        "/* .x { background-color: red } */ .y { background-color: blue }"
+    )
     assert "x" not in colors
     assert colors["y"] == "blue"
 

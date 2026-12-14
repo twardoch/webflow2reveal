@@ -99,14 +99,14 @@ a scrolling page instead of a windowed slideshow.
 
 ## Where the two implementations differ
 
-| Aspect                 | Python (`webflow2reveal`)            | JavaScript (`webflow2revealjs`)               |
-| ---------------------- | ------------------------------------ | --------------------------------------------- |
-| When it runs           | Build time                           | Run time, in the browser                      |
-| Input                  | URL or local HTML file               | Live page, fetched URL, or raw HTML string    |
-| Output                 | Static `index.html` (+ optional dev server) | In-place DOM transform or mount into an element |
-| Cross-origin CSS       | Fetched server-side                  | `document.styleSheets` in place, or `corsProxy` |
-| Reveal options         | Fixed                                | Overridable via `revealOptions`               |
-| Extras                 | Dev server (`--serve`)               | Close button, `.w2r-trigger`, `?reveal=1` auto-init |
+| Aspect           | Python (`webflow2reveal`)                   | JavaScript (`webflow2revealjs`)                     |
+| ---------------- | ------------------------------------------- | --------------------------------------------------- |
+| When it runs     | Build time                                  | Run time, in the browser                            |
+| Input            | URL or local HTML file                      | Live page, fetched URL, or raw HTML string          |
+| Output           | Static `index.html` (+ optional dev server) | In-place DOM transform or mount into an element     |
+| Cross-origin CSS | Fetched server-side                         | `document.styleSheets` in place, or `corsProxy`     |
+| Reveal options   | Fixed                                       | Overridable via `revealOptions`                     |
+| Extras           | Dev server (`--serve`)                      | Close button, `.w2r-trigger`, `?reveal=1` auto-init |
 
 ## A note on theme-specific styles
 
